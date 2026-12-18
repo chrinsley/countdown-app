@@ -1,6 +1,10 @@
 import type { Countdown, CountdownInput } from "./types";
 
-const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api";
+const API_URL = (
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"
+).replace(/\/api\/?$/, "");
+
+const BASE = `${API_URL}/api`;
 
 export class ApiError extends Error {
   status: number;
