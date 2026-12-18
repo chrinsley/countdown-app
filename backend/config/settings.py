@@ -62,7 +62,7 @@ TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True  # all datetimes are stored and sent as UTC
 
-STATIC_URL = "static/"
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # --- REST framework: public API, no authentication ---------------------------
