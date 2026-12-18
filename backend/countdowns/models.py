@@ -1,0 +1,29 @@
+import uuid
+
+from django.core.validators import RegexValidator
+from django.db import models
+
+
+class Countdown(models.Model):
+    # UUIDs make links hard to guess, which matters because the API has no auth.
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    title = models.CharField(max_length=120)
+    description = models.TextField(blank=True, max_length=500)
+    target_datetime = models.DateTimeField()
+    # Slug of a visual theme. The theme catalogue lives in the frontend
+    # (frontend/lib/themes.ts), so adding a theme needs no backend change.
+    # Unknown slugs fall back to "classic" in the UI.
+    theme = models.CharField(
+        max_length=30,
+        default="classic",
+        validators=[RegexValidator(r"^[a-z0-9-]+$", "Use lowercase letters, digits and dashes.")],
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    # Set exactly once, when the finish action has run.
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["target_datetime"]
+
+    def __str__(self):
+        return self.title

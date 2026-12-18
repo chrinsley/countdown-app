@@ -1,0 +1,21 @@
+"""
+>>> YOUR SERVER-SIDE "COUNTDOWN FINISHED" CODE GOES HERE <<<
+
+`on_countdown_complete` runs exactly once per countdown, the first time the
+finish is recorded (see services.complete_countdown). It is safe to put
+side effects here: send an email, call a webhook, post to Slack, etc.
+
+It is triggered by either:
+  * a visitor's browser reaching zero (POST /api/countdowns/<id>/complete/), or
+  * the `process_countdowns` management command (run it from cron/a scheduler
+    so actions fire even when nobody has the page open).
+"""
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+def on_countdown_complete(countdown):
+    logger.info("Countdown finished: %s (%s)", countdown.title, countdown.id)
+    # TODO: implement your action, e.g.
+    # send_mail(subject=f"{countdown.title} is done", ...)
