@@ -96,7 +96,7 @@ h1, h2 { margin: 0; }
 }
 .auth-card > button:disabled { opacity: 0.6; cursor: progress; }
 .auth-card__switch { text-align: center; color: var(--mute); }
-.auth-card__switch button {
+.auth-card__switch a {
   font: inherit; font-weight: 650; padding: 0;
   border: 0; background: transparent; color: var(--cobalt);
   cursor: pointer; text-decoration: underline;

@@ -8,6 +8,8 @@ import {
   useEffect,
   useState,
 } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { ApiError, auth } from "@/lib/api";
 import type { AuthUser } from "@/lib/types";
 
@@ -69,20 +71,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider value={{ user, signIn, signUp, signOut }}>
-      {loading ? (
-        <main className="auth-page"><p className="muted">Checking your session…</p></main>
-      ) : user ? (
-        children
-      ) : (
-        <AuthForm />
-      )}
+      <AuthGate loading={loading}>{children}</AuthGate>
     </AuthContext.Provider>
   );
 }
 
-function AuthForm() {
+function AuthGate({ loading, children }: { loading: boolean; children: ReactNode }) {
+  const { user } = useAuth();
+  const pathname = usePathname();
+  const isAuthPage = pathname.startsWith("/auth/");
+
+  if (loading) {
+    return <main className="auth-page"><p className="muted">Checking your session…</p></main>;
+  }
+  if (user || isAuthPage) return children;
+  return <AuthForm mode="signin" />;
+}
+
+export function AuthForm({ mode: initialMode }: { mode: "signin" | "signup" }) {
   const { signIn, signUp } = useAuth();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const router = useRouter();
+  const [mode, setMode] = useState(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -95,6 +104,7 @@ function AuthForm() {
     try {
       if (mode === "signin") await signIn(email, password);
       else await signUp(email, password);
+      router.replace("/");
     } catch (reason) {
       setError(
         reason instanceof ApiError || reason instanceof Error
@@ -150,15 +160,9 @@ function AuthForm() {
 
         <p className="auth-card__switch">
           {signingUp ? "Already have an account?" : "New here?"}{" "}
-          <button
-            type="button"
-            onClick={() => {
-              setMode(signingUp ? "signin" : "signup");
-              setError(null);
-            }}
-          >
+          <Link href={signingUp ? "/auth/signin" : "/auth/signup"}>
             {signingUp ? "Sign in" : "Create an account"}
-          </button>
+          </Link>
         </p>
       </form>
     </main>
