@@ -16,3 +16,8 @@ export interface CountdownInput {
   target_datetime: string;
   theme: string;
 }
+
+export interface AuthUser {
+  id: number;
+  email: string;
+}

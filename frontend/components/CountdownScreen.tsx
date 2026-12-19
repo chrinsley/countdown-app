@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import ThemeParticles from "@/components/ThemeParticles";
+import { AuthControls } from "@/components/AuthProvider";
 import { useCountdown } from "@/hooks/useCountdown";
 import { api } from "@/lib/api";
 import { onCountdownComplete } from "@/lib/onComplete";
@@ -73,6 +74,7 @@ export default function CountdownScreen({ initial }: { initial: Countdown }) {
       <Link href="/" className="screen__back">
         All countdowns
       </Link>
+      <div className="screen__account"><AuthControls /></div>
 
       <header className="screen__head">
         <h1>{countdown.title}</h1>

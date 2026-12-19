@@ -8,9 +8,14 @@ from .services import CountdownNotFinished, complete_countdown
 
 
 class CountdownViewSet(viewsets.ModelViewSet):
-    queryset = Countdown.objects.all()
     serializer_class = CountdownSerializer
     pagination_class = None  # plain JSON array
+
+    def get_queryset(self):
+        return Countdown.objects.filter(owner=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
 
     @action(detail=True, methods=["post"])
     def complete(self, request, pk=None):
