@@ -1,5 +1,6 @@
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
 from .models import Countdown
@@ -8,9 +9,29 @@ from .services import CountdownNotFinished, complete_countdown
 
 
 class CountdownViewSet(viewsets.ModelViewSet):
-    queryset = Countdown.objects.all()
+    """
+    Public (no login):  GET /countdowns/<id>/ and POST /countdowns/<id>/complete/
+                        so a shared link works for anyone and the finish hook fires.
+    Login required:     list, create, update, delete. You only ever see your own.
+    """
+
     serializer_class = CountdownSerializer
     pagination_class = None  # plain JSON array
+    PUBLIC_ACTIONS = {"retrieve", "complete"}
+
+    def get_permissions(self):
+        if self.action in self.PUBLIC_ACTIONS:
+            return [AllowAny()]
+        return [IsAuthenticated()]
+
+    def get_queryset(self):
+        if self.action in self.PUBLIC_ACTIONS:
+            return Countdown.objects.all()
+        # Other people's countdowns simply don't exist as far as you're concerned (404).
+        return Countdown.objects.filter(owner=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
 
     @action(detail=True, methods=["post"])
     def complete(self, request, pk=None):
