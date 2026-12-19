@@ -10,7 +10,9 @@ import {
   Pacifico,
   Playfair_Display,
 } from "next/font/google";
+import { AuthProvider } from "@/context/AuthContext";
 import "./globals.css";
+import "./auth.css";
 
 const display = Big_Shoulders({ subsets: ["latin"], weight: ["700", "800"], variable: "--font-display" });
 const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body" });
@@ -38,7 +40,9 @@ const fontVars = [display, body, playfair, cormorant, fredoka, orbitron, creepst
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={fontVars}>
-      <body>{children}</body>
+      <body>
+        <AuthProvider>{children}</AuthProvider>
+      </body>
     </html>
   );
 }
