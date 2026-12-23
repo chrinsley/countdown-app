@@ -1,6 +1,6 @@
 # Countdown
 
-Django REST API with JWT authentication (`backend/`) + Next.js app (`frontend/`).
+Django REST API (`backend/`) + Next.js app (`frontend/`). No authentication.
 
 ## Run it
 
