@@ -2,6 +2,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.core import mail
 from django.core.cache import cache
 from django.utils import timezone
 from rest_framework.test import APITestCase
@@ -77,18 +78,20 @@ class CountdownApiTests(APITestCase):
             target_datetime=timezone.now() - timedelta(seconds=5),
         )
 
-        with self.settings(DEFAULT_FROM_EMAIL="countdown@example.com"):
-            with patch("countdowns.actions.send_mail") as send_mail:
-                with self.captureOnCommitCallbacks(execute=True):
-                    first = self.client.post(f"/api/countdowns/{c.id}/complete/")
-                with self.captureOnCommitCallbacks(execute=True):
-                    second = self.client.post(f"/api/countdowns/{c.id}/complete/")
+        with self.settings(
+            EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+            DEFAULT_FROM_EMAIL="countdown@example.com",
+        ):
+            mail.outbox.clear()
+            with self.captureOnCommitCallbacks(execute=True):
+                first = self.client.post(f"/api/countdowns/{c.id}/complete/")
+            with self.captureOnCommitCallbacks(execute=True):
+                second = self.client.post(f"/api/countdowns/{c.id}/complete/")
 
         self.assertEqual((first.status_code, second.status_code), (200, 200))
-        send_mail.assert_called_once_with(
-            subject="Your countdown has ended: Launch",
-            message='Your countdown "Launch" has ended.',
-            from_email="countdown@example.com",
-            recipient_list=["alice@example.com"],
-            fail_silently=False,
-        )
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].subject, "Your countdown has ended: Launch")
+        self.assertEqual(mail.outbox[0].body, 'Your countdown "Launch" has ended.')
+        self.assertEqual(mail.outbox[0].from_email, "countdown@example.com")
+        self.assertEqual(mail.outbox[0].to, ["alice@example.com"])
+        self.assertEqual(mail.outbox[0].content_subtype, "plain")
