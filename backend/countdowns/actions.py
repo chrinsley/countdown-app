@@ -24,6 +24,7 @@ def on_countdown_complete(countdown):
         logger.warning("Cannot email countdown %s: its owner has no email address.", countdown.id)
         return
 
+    logger.info({countdown.owner.email})
     send_mail(
         subject=f"Your countdown has ended: {countdown.title}",
         message=f'Your countdown "{countdown.title}" has ended.',
