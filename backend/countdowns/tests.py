@@ -67,3 +67,28 @@ class CountdownApiTests(APITestCase):
                 second = self.client.post(f"/api/countdowns/{c.id}/complete/")
         self.assertEqual((first.status_code, second.status_code), (200, 200))
         self.assertEqual(hook.call_count, 1)
+
+    def test_countdown_completion_sends_plain_text_email_once(self):
+        self.alice.email = "alice@example.com"
+        self.alice.save(update_fields=["email"])
+        c = Countdown.objects.create(
+            owner=self.alice,
+            title="Launch",
+            target_datetime=timezone.now() - timedelta(seconds=5),
+        )
+
+        with self.settings(DEFAULT_FROM_EMAIL="countdown@example.com"):
+            with patch("countdowns.actions.send_mail") as send_mail:
+                with self.captureOnCommitCallbacks(execute=True):
+                    first = self.client.post(f"/api/countdowns/{c.id}/complete/")
+                with self.captureOnCommitCallbacks(execute=True):
+                    second = self.client.post(f"/api/countdowns/{c.id}/complete/")
+
+        self.assertEqual((first.status_code, second.status_code), (200, 200))
+        send_mail.assert_called_once_with(
+            subject="Your countdown has ended: Launch",
+            message='Your countdown "Launch" has ended.',
+            from_email="countdown@example.com",
+            recipient_list=["alice@example.com"],
+            fail_silently=False,
+        )

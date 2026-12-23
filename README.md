@@ -1,6 +1,6 @@
 # Countdown
 
-Django REST API (`backend/`) + Next.js app (`frontend/`). No authentication.
+Django REST API with JWT authentication (`backend/`) + Next.js app (`frontend/`).
 
 ## Run it
 
@@ -25,6 +25,7 @@ npm run dev
 
 | Method | Path | What it does |
 |---|---|---|
+| POST | `/api/auth/register/` | Create an account with `{username, email, password}` |
 | GET | `/api/countdowns/` | List countdowns |
 | POST | `/api/countdowns/` | Create `{title, description, target_datetime}` (ISO 8601, must be in the future) |
 | GET / PUT / PATCH / DELETE | `/api/countdowns/<id>/` | Read, update, delete |
@@ -50,3 +51,9 @@ npm run dev
   putting it on the public internet.
 - Set `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0`, `DJANGO_ALLOWED_HOSTS` and
   `CORS_ALLOWED_ORIGINS` in production, and switch SQLite for Postgres.
+- Countdown completion emails are plain text. Configure `EMAIL_HOST`,
+  `EMAIL_PORT`, `EMAIL_USE_TLS` or `EMAIL_USE_SSL`, `EMAIL_HOST_USER`,
+  `EMAIL_HOST_PASSWORD`, and optionally `DEFAULT_FROM_EMAIL` in the backend
+  environment. For local development, set `EMAIL_BACKEND` to
+  `django.core.mail.backends.console.EmailBackend` to print emails instead of
+  sending them.

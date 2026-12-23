@@ -9,8 +9,12 @@ class AuthFlowTests(APITestCase):
     def setUp(self):
         cache.clear()
 
-    def register(self, username="alice", password="a-good-pass-123"):
-        return self.client.post("/api/auth/register/", {"username": username, "password": password}, format="json")
+    def register(self, username="alice", password="a-good-pass-123", email="alice@example.com"):
+        return self.client.post(
+            "/api/auth/register/",
+            {"username": username, "email": email, "password": password},
+            format="json",
+        )
 
     def login(self, username="alice", password="a-good-pass-123"):
         return self.client.post("/api/auth/login/", {"username": username, "password": password}, format="json")
@@ -28,6 +32,19 @@ class AuthFlowTests(APITestCase):
         res = self.register()
         self.assertNotIn("password", res.json())
         self.assertNotEqual(User.objects.get().password, "a-good-pass-123")
+
+    def test_registration_requires_and_saves_email(self):
+        missing_email = self.client.post(
+            "/api/auth/register/",
+            {"username": "alice", "password": "a-good-pass-123"},
+            format="json",
+        )
+        self.assertEqual(missing_email.status_code, 400)
+
+        res = self.register()
+        self.assertEqual(res.status_code, 201)
+        self.assertEqual(User.objects.get(username="alice").email, "alice@example.com")
+        self.assertEqual(res.json()["email"], "alice@example.com")
 
     def test_weak_password_rejected(self):
         self.assertEqual(self.register(password="12345678").status_code, 400)

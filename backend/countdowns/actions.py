@@ -12,10 +12,22 @@ It is triggered by either:
 """
 import logging
 
+from django.conf import settings
+from django.core.mail import send_mail
+
 logger = logging.getLogger(__name__)
 
 
 def on_countdown_complete(countdown):
     logger.info("Countdown finished: %s (%s)", countdown.title, countdown.id)
-    # TODO: implement your action, e.g.
-    # send_mail(subject=f"{countdown.title} is done", ...)
+    if not countdown.owner or not countdown.owner.email:
+        logger.warning("Cannot email countdown %s: its owner has no email address.", countdown.id)
+        return
+
+    send_mail(
+        subject=f"Your countdown has ended: {countdown.title}",
+        message=f'Your countdown "{countdown.title}" has ended.',
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[countdown.owner.email],
+        fail_silently=False,
+    )

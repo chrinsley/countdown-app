@@ -11,6 +11,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
   const { user, loading, login, register } = useAuth();
   const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -26,7 +27,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
     setBusy(true);
     try {
       if (isLogin) await login(username.trim(), password);
-      else await register(username.trim(), password);
+      else await register(username.trim(), email.trim(), password);
       router.replace("/");
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) setError("Wrong username or password.");
@@ -40,6 +41,19 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
       <h1 className="auth__title">{isLogin ? "Log in" : "Sign up"}</h1>
 
       <form className="form" onSubmit={onSubmit}>
+        {!isLogin && (
+          <label>
+            Email
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              required
+            />
+          </label>
+        )}
+
         <label>
           Username
           <input
