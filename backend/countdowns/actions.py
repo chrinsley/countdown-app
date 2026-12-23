@@ -28,7 +28,8 @@ def on_countdown_complete(countdown):
     send_mail(
         subject=f"Your countdown has ended: {countdown.title}",
         message=f'Your countdown "{countdown.title}" has ended.',
-        from_email=settings.DEFAULT_FROM_EMAIL,
+        from_email="jchrinsley02@gmail.com",
         recipient_list=[countdown.owner.email],
         fail_silently=False,
     )
+    logger.info("execute")
