@@ -18,7 +18,7 @@ class LoginView(TokenObtainPairView):
 
 
 class RegisterView(generics.CreateAPIView):
-    """POST {username, email, password} -> the new user. Log in afterwards."""
+    """POST {username, password} -> the new user. Log in afterwards."""
 
     serializer_class = RegisterSerializer
     permission_classes = [AllowAny]

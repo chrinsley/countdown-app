@@ -10,7 +10,7 @@ interface AuthState {
   /** True until we know whether a saved session is still valid. */
   loading: boolean;
   login: (username: string, password: string) => Promise<void>;
-  register: (username: string, email: string, password: string) => Promise<void>;
+  register: (username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -46,8 +46,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const register = useCallback(
-    async (username: string, email: string, password: string) => {
-      await api.register(username, email, password);
+    async (username: string, password: string) => {
+      await api.register(username, password);
       await login(username, password);
     },
     [login],

@@ -12,14 +12,6 @@ pip install -r requirements.txt
 python manage.py migrate
 python manage.py runserver
 ```
-Sign-up requires a username, email address, and password. In development,
-completion emails are sent through Gmail SMTP (not printed to the backend
-console). Set `EMAIL_HOST_USER` to the sending Gmail address and
-`EMAIL_HOST_PASSWORD` to a Google App Password in the backend environment;
-Google requires 2-Step Verification to create an App Password. Optionally set
-`DEFAULT_FROM_EMAIL`; otherwise the sending Gmail address is used. SMTP defaults
-are `smtp.gmail.com`, port `587`, and TLS enabled. Never use your regular Gmail
-password or commit an App Password.
 
 **Frontend** (http://localhost:3000)
 ```bash
@@ -38,15 +30,16 @@ npm run dev
 | GET / PUT / PATCH / DELETE | `/api/countdowns/<id>/` | Read, update, delete |
 | POST | `/api/countdowns/<id>/complete/` | Record the finish and run the server hook. Idempotent; `409` if not finished yet |
 
-## Countdown completion notifications
+## Where to add your "countdown finished" code
 
 1. **`backend/countdowns/actions.py` → `on_countdown_complete(countdown)`**
-   Sends a plain-text email to the countdown owner's registered email address.
-   The email greets the owner by name and uses copy matched to the countdown's
-   theme. Runs exactly once per countdown. Triggered when a
+   Runs exactly once per countdown (emails, webhooks, etc.). Triggered when a
    browser reaches zero, or by `python manage.py process_countdowns`. Schedule
-   that command with cron every minute if countdowns should complete even when
+   that command with cron every minute if the action must fire even when
    nobody has the page open.
+2. **`frontend/lib/onComplete.ts` → `onCountdownComplete(countdown)`**
+   Runs in the visitor's browser when they watch the timer hit zero
+   (confetti, sound, redirect).
 
 ## Notes
 

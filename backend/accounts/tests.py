@@ -9,12 +9,8 @@ class AuthFlowTests(APITestCase):
     def setUp(self):
         cache.clear()
 
-    def register(self, username="alice", password="a-good-pass-123", email="alice@example.com"):
-        return self.client.post(
-            "/api/auth/register/",
-            {"username": username, "email": email, "password": password},
-            format="json",
-        )
+    def register(self, username="alice", password="a-good-pass-123"):
+        return self.client.post("/api/auth/register/", {"username": username, "password": password}, format="json")
 
     def login(self, username="alice", password="a-good-pass-123"):
         return self.client.post("/api/auth/login/", {"username": username, "password": password}, format="json")
@@ -27,11 +23,6 @@ class AuthFlowTests(APITestCase):
         self.assertIn("refresh", res.json())
         me = self.client.get("/api/auth/me/", HTTP_AUTHORIZATION=f"Bearer {res.json()['access']}")
         self.assertEqual(me.json()["username"], "alice")
-        self.assertEqual(me.json()["email"], "alice@example.com")
-
-    def test_register_requires_valid_email(self):
-        self.assertEqual(self.register(email="not-an-email").status_code, 400)
-        self.assertEqual(self.register(email="").status_code, 400)
 
     def test_password_is_hashed_and_never_returned(self):
         res = self.register()

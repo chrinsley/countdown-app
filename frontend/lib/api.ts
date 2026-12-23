@@ -15,7 +15,6 @@ const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api";
 export interface User {
   id: number;
   username: string;
-  email: string;
 }
 interface TokenPair {
   access: string;
@@ -162,8 +161,8 @@ export const api = {
     );
     tokens.set(data.access, data.refresh);
   },
-  register: (username: string, email: string, password: string) =>
-    call(http.post<User>("/auth/register/", { username, email, password }, { skipRefresh: true })),
+  register: (username: string, password: string) =>
+    call(http.post<User>("/auth/register/", { username, password }, { skipRefresh: true })),
   me: () => call(http.get<User>("/auth/me/")),
 
   async logout(): Promise<void> {

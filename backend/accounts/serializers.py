@@ -9,16 +9,15 @@ User = get_user_model()
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ["id", "username", "email"]
+        fields = ["id", "username"]
 
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, min_length=8, trim_whitespace=False)
-    email = serializers.EmailField()
 
     class Meta:
         model = User
-        fields = ["id", "username", "email", "password"]
+        fields = ["id", "username", "password"]
 
     def validate_password(self, value):
         # Runs Django's AUTH_PASSWORD_VALIDATORS (too common, all numeric, ...).
