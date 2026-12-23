@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
+from django.test import override_settings
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
@@ -60,6 +61,7 @@ class CountdownApiTests(APITestCase):
         c = Countdown.objects.create(owner=self.alice, title="F", target_datetime=timezone.now() + timedelta(hours=1))
         self.assertEqual(self.client.post(f"/api/countdowns/{c.id}/complete/").status_code, 409)
 
+    @override_settings(EMAIL_HOST_USER="sender@example.com", EMAIL_HOST_PASSWORD="test-password")
     def test_finish_action_runs_once_for_anonymous_viewers(self):
         c = Countdown.objects.create(owner=self.alice, title="D", target_datetime=timezone.now() - timedelta(seconds=5))
         with patch("countdowns.actions.send_mail") as send_mail:
@@ -70,4 +72,25 @@ class CountdownApiTests(APITestCase):
         self.assertEqual((first.status_code, second.status_code), (200, 200))
         self.assertEqual(send_mail.call_count, 1)
         self.assertEqual(send_mail.call_args.kwargs["recipient_list"], ["alice@example.com"])
-        self.assertIn("D", send_mail.call_args.kwargs["message"])
+        message = send_mail.call_args.kwargs["message"]
+        self.assertIn("Hello alice,", message)
+        self.assertIn('"D"', message)
+        self.assertIn("The wait is over.", message)
+
+    @override_settings(EMAIL_HOST_USER="sender@example.com", EMAIL_HOST_PASSWORD="test-password")
+    def test_completion_email_uses_countdown_theme(self):
+        c = Countdown.objects.create(
+            owner=self.alice,
+            title="Launch day",
+            theme="space",
+            target_datetime=timezone.now() - timedelta(seconds=5),
+        )
+        with patch("countdowns.actions.send_mail") as send_mail:
+            with self.captureOnCommitCallbacks(execute=True):
+                response = self.client.post(f"/api/countdowns/{c.id}/complete/")
+
+        self.assertEqual(response.status_code, 200)
+        email = send_mail.call_args.kwargs
+        self.assertEqual(email["subject"], "Prepare for liftoff: Launch day")
+        self.assertIn("Hello alice,", email["message"])
+        self.assertIn("cleared for launch", email["message"])

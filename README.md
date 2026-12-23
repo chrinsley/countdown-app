@@ -42,7 +42,8 @@ npm run dev
 
 1. **`backend/countdowns/actions.py` → `on_countdown_complete(countdown)`**
    Sends a plain-text email to the countdown owner's registered email address.
-   Runs exactly once per countdown. Triggered when a
+   The email greets the owner by name and uses copy matched to the countdown's
+   theme. Runs exactly once per countdown. Triggered when a
    browser reaches zero, or by `python manage.py process_countdowns`. Schedule
    that command with cron every minute if countdowns should complete even when
    nobody has the page open.
