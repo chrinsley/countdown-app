@@ -1,4 +1,3 @@
-import json
 from datetime import timedelta
 from unittest.mock import patch
 
@@ -8,8 +7,7 @@ from django.core.cache import cache
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
-from .actions import on_countdown_complete, send_push_notification
-from .models import Countdown, PushSubscription
+from .models import Countdown
 
 User = get_user_model()
 
@@ -60,101 +58,6 @@ class CountdownApiTests(APITestCase):
     def test_complete_before_finish_is_409(self):
         c = Countdown.objects.create(owner=self.alice, title="F", target_datetime=timezone.now() + timedelta(hours=1))
         self.assertEqual(self.client.post(f"/api/countdowns/{c.id}/complete/").status_code, 409)
-
-    def test_push_subscription_requires_authentication(self):
-        response = self.client.post(
-            "/api/push/subscribe/",
-            {
-                "endpoint": "https://push.example.test/subscription/1",
-                "keys": {"p256dh": "public-key", "auth": "auth-secret"},
-            },
-            format="json",
-        )
-        self.assertEqual(response.status_code, 401)
-
-    def test_push_subscription_is_saved_to_authenticated_user_and_updated_by_endpoint(self):
-        payload = {
-            "endpoint": "https://push.example.test/subscription/1",
-            "keys": {"p256dh": "public-key", "auth": "auth-secret"},
-        }
-        self.login(self.alice)
-        first = self.client.post("/api/push/subscribe/", payload, format="json")
-        self.assertEqual(first.status_code, 200)
-
-        payload["keys"]["auth"] = "new-auth-secret"
-        self.login(self.bob)
-        second = self.client.post("/api/push/subscribe/", payload, format="json")
-
-        self.assertEqual(second.status_code, 200)
-        subscription = PushSubscription.objects.get(endpoint=payload["endpoint"])
-        self.assertEqual(PushSubscription.objects.count(), 1)
-        self.assertEqual(subscription.user, self.bob)
-        self.assertEqual(subscription.auth, "new-auth-secret")
-
-    @patch("countdowns.actions.send_push_notification")
-    def test_countdown_completion_sends_push_to_each_owner_subscription(self, send_push):
-        c = Countdown.objects.create(
-            owner=self.alice,
-            title="Launch",
-            target_datetime=timezone.now() - timedelta(seconds=5),
-        )
-        first = PushSubscription.objects.create(
-            user=self.alice,
-            endpoint="https://push.example.test/subscription/1",
-            p256dh="public-key-1",
-            auth="auth-secret-1",
-        )
-        second = PushSubscription.objects.create(
-            user=self.alice,
-            endpoint="https://push.example.test/subscription/2",
-            p256dh="public-key-2",
-            auth="auth-secret-2",
-        )
-
-        on_countdown_complete(c)
-
-        self.assertEqual(send_push.call_count, 2)
-        send_push.assert_any_call(
-            first,
-            "Countdown finished!",
-            'Your countdown "Launch" has ended.',
-        )
-        send_push.assert_any_call(
-            second,
-            "Countdown finished!",
-            'Your countdown "Launch" has ended.',
-        )
-
-    @patch("countdowns.actions.webpush")
-    def test_push_sender_uses_subscription_keys_and_vapid_configuration(self, webpush):
-        subscription = PushSubscription.objects.create(
-            user=self.alice,
-            endpoint="https://push.example.test/subscription/1",
-            p256dh="public-key",
-            auth="auth-secret",
-        )
-
-        with self.settings(
-            VAPID_PRIVATE_KEY="private-key",
-            VAPID_SUBJECT="mailto:admin@example.com",
-        ):
-            sent = send_push_notification(subscription, "Finished", "It ended.")
-
-        self.assertTrue(sent)
-        kwargs = webpush.call_args.kwargs
-        self.assertEqual(
-            kwargs["subscription_info"],
-            {
-                "endpoint": subscription.endpoint,
-                "keys": {"p256dh": "public-key", "auth": "auth-secret"},
-            },
-        )
-        self.assertEqual(
-            json.loads(kwargs["data"]),
-            {"title": "Finished", "body": "It ended.", "url": "/"},
-        )
-        self.assertEqual(kwargs["vapid_private_key"], "private-key")
-        self.assertEqual(kwargs["vapid_claims"], {"sub": "mailto:admin@example.com"})
 
     def test_finish_action_runs_once_for_anonymous_viewers(self):
         c = Countdown.objects.create(owner=self.alice, title="D", target_datetime=timezone.now() - timedelta(seconds=5))

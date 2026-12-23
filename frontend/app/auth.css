@@ -32,7 +32,6 @@
   box-shadow: 0 5px 12px rgba(104, 86, 232, 0.25);
 }
 .userbar__account { display: flex; align-items: center; gap: 12px; }
-.push-notification-error { color: var(--danger); font-size: 0.8rem; }
 .userbar strong { color: var(--ink); }
 .userbar button {
   font: inherit;

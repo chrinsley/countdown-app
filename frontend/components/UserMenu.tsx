@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
-import PushNotificationButton from "@/components/PushNotificationButton";
 
 export default function UserMenu() {
   const { user, logout } = useAuth();
@@ -15,7 +14,6 @@ export default function UserMenu() {
       {user && (
         <div className="userbar__account">
           <span>Hi, <strong>{user.username}</strong></span>
-          <PushNotificationButton />
           <button type="button" onClick={logout}>Log out</button>
         </div>
       )}

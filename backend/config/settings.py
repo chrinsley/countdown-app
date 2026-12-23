@@ -142,10 +142,6 @@ CORS_ALLOWED_ORIGINS = env_list(
     "CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
 )
 
-VAPID_PRIVATE_KEY = os.environ.get("VAPID_PRIVATE_KEY")
-VAPID_SUBJECT = os.environ.get("VAPID_SUBJECT")
-
-
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,

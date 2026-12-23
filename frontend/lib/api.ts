@@ -136,8 +136,6 @@ export const api = {
   create: (input: CountdownInput) => call(http.post<Countdown>("/countdowns/", input)),
   remove: (id: string) => call(http.delete<void>(`/countdowns/${id}/`)),
   complete: (id: string) => call(http.post<Countdown>(`/countdowns/${id}/complete/`)),
-  subscribeToPush: (subscription: PushSubscriptionJSON) =>
-    call(http.post<void>("/push/subscribe/", subscription)),
 
   // The server clock is the authority, so if the browser is a hair early the
   // server answers 409. Retry for a few seconds.

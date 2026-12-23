@@ -1,7 +1,7 @@
 from django.utils import timezone
 from rest_framework import serializers
 
-from .models import Countdown, PushSubscription
+from .models import Countdown
 
 
 class CountdownSerializer(serializers.ModelSerializer):
@@ -49,25 +49,3 @@ class CountdownSerializer(serializers.ModelSerializer):
         ):
             instance.completed_at = None
         return super().update(instance, validated_data)
-
-
-class PushSubscriptionKeysSerializer(serializers.Serializer):
-    p256dh = serializers.CharField(max_length=255)
-    auth = serializers.CharField(max_length=255)
-
-
-class PushSubscriptionSerializer(serializers.Serializer):
-    endpoint = serializers.URLField(max_length=2048)
-    keys = PushSubscriptionKeysSerializer()
-
-    def create(self, validated_data):
-        keys = validated_data["keys"]
-        subscription, _ = PushSubscription.objects.update_or_create(
-            endpoint=validated_data["endpoint"],
-            defaults={
-                "user": self.context["request"].user,
-                "p256dh": keys["p256dh"],
-                "auth": keys["auth"],
-            },
-        )
-        return subscription
