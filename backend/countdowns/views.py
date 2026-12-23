@@ -2,9 +2,10 @@ from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from .models import Countdown
-from .serializers import CountdownSerializer
+from .serializers import CountdownSerializer, PushSubscriptionSerializer
 from .services import CountdownNotFinished, complete_countdown
 
 
@@ -45,3 +46,16 @@ class CountdownViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_409_CONFLICT,
             )
         return Response(self.get_serializer(countdown).data)
+
+
+class PushSubscriptionView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = PushSubscriptionSerializer(
+            data=request.data,
+            context={"request": request},
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response({"detail": "Push subscription saved."}, status=status.HTTP_200_OK)
