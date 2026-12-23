@@ -93,7 +93,11 @@ export default function CountdownScreen({ initial }: { initial: Countdown }) {
           >
             {units.map((u) => (
               <div key={u.label} className="clock__cell">
-                <span className="clock__num" aria-hidden="true">
+                <span
+                  key={u.label === "second" || u.label === "seconds" ? seconds : u.label}
+                  className="clock__num"
+                  aria-hidden="true"
+                >
                   {u.pad ? pad(u.value) : u.value}
                 </span>
                 <span className="clock__label">{u.label}</span>

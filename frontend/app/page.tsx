@@ -8,7 +8,11 @@ export default function Home() {
     <RequireAuth>
       <main className="home">
         <UserMenu />
-        <h1 className="home__title">Countdowns</h1>
+        <header className="home__intro">
+          <p className="home__eyebrow">Make the moment matter</p>
+          <h1 className="home__title">Every moment, <span>in view.</span></h1>
+          <p className="home__subtitle">Give the things you&apos;re looking forward to a place to count down.</p>
+        </header>
         <div className="home__grid">
           <CountdownForm />
           <section aria-labelledby="your-countdowns">

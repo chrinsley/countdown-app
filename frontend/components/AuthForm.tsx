@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { ApiError } from "@/lib/api";
+import UserMenu from "@/components/UserMenu";
 
 export default function AuthForm({ mode }: { mode: "login" | "register" }) {
   const isLogin = mode === "login";
@@ -38,7 +39,10 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
 
   return (
     <main className="auth">
+      <UserMenu />
+      <p className="home__eyebrow">A little something to look forward to</p>
       <h1 className="auth__title">{isLogin ? "Log in" : "Sign up"}</h1>
+      <p className="auth__subtitle">{isLogin ? "Pick up where your next big moment left off." : "Start counting down to what matters."}</p>
 
       <form className="form" onSubmit={onSubmit}>
         {!isLogin && (
