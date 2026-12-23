@@ -18,7 +18,9 @@ def future(**kw):
 class CountdownApiTests(APITestCase):
     def setUp(self):
         cache.clear()
-        self.alice = User.objects.create_user("alice", password="pw-12345678")
+        self.alice = User.objects.create_user(
+            "alice", email="alice@example.com", password="pw-12345678"
+        )
         self.bob = User.objects.create_user("bob", password="pw-12345678")
 
     def login(self, user):
@@ -60,10 +62,12 @@ class CountdownApiTests(APITestCase):
 
     def test_finish_action_runs_once_for_anonymous_viewers(self):
         c = Countdown.objects.create(owner=self.alice, title="D", target_datetime=timezone.now() - timedelta(seconds=5))
-        with patch("countdowns.services.on_countdown_complete") as hook:
+        with patch("countdowns.actions.send_mail") as send_mail:
             with self.captureOnCommitCallbacks(execute=True):
                 first = self.client.post(f"/api/countdowns/{c.id}/complete/")
             with self.captureOnCommitCallbacks(execute=True):
                 second = self.client.post(f"/api/countdowns/{c.id}/complete/")
         self.assertEqual((first.status_code, second.status_code), (200, 200))
-        self.assertEqual(hook.call_count, 1)
+        self.assertEqual(send_mail.call_count, 1)
+        self.assertEqual(send_mail.call_args.kwargs["recipient_list"], ["alice@example.com"])
+        self.assertIn("D", send_mail.call_args.kwargs["message"])
