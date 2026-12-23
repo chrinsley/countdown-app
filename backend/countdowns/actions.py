@@ -11,12 +11,13 @@ It is triggered by either:
     so actions fire even when nobody has the page open).
 """
 import logging
-
+from dotenv import load_dotenv
 from django.conf import settings
 from django.core.mail import send_mail
+import os
 
 logger = logging.getLogger(__name__)
-
+load_dotenv()
 
 def on_countdown_complete(countdown):
     logger.info("Countdown finished: %s (%s)", countdown.title, countdown.id)
@@ -28,7 +29,7 @@ def on_countdown_complete(countdown):
     send_mail(
         subject=f"Your countdown has ended: {countdown.title}",
         message=f'Your countdown "{countdown.title}" has ended.',
-        from_email="jchrinsley02@gmail.com",
+        from_email=os.environ.get("DEFAULT_FROM_EMAIL"),
         recipient_list=[countdown.owner.email],
         fail_silently=False,
     )
