@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import {
-  Big_Shoulders,
   Cormorant_Garamond,
   Creepster,
   Fredoka,
@@ -14,7 +13,6 @@ import { AuthProvider } from "@/context/AuthContext";
 import "./globals.css";
 import "./auth.css";
 
-const display = Big_Shoulders({ subsets: ["latin"], weight: ["700", "800"], variable: "--font-display" });
 const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body" });
 
 // Theme fonts. `preload: false` keeps them off the critical path: the browser
@@ -33,7 +31,7 @@ export const metadata: Metadata = {
   description: "Create a countdown and watch it run down to zero.",
 };
 
-const fontVars = [display, body, playfair, cormorant, fredoka, orbitron, creepster, xmas, pacifico]
+const fontVars = [body, playfair, cormorant, fredoka, orbitron, creepster, xmas, pacifico]
   .map((f) => f.variable)
   .join(" ");
 

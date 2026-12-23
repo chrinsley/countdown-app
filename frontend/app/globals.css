@@ -3,6 +3,7 @@
   --paper: #f7f7fb;
   --surface: #fff;
   --ink: #1c1a2e;
+  --font-display: var(--font-body);
   --cobalt: #6856e8;
   --cobalt-dark: #5342cf;
   --mute: #77758b;
