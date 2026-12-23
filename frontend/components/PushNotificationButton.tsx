@@ -33,11 +33,12 @@ export default function PushNotificationButton() {
       const registration = await navigator.serviceWorker.register(
         "/service-worker.js",
       );
+      await waitForActiveServiceWorker(registration);
       const subscription =
         (await registration.pushManager.getSubscription()) ??
         (await registration.pushManager.subscribe({
           userVisibleOnly: true,
-         applicationServerKey: urlBase64ToUint8Array(publicKey).buffer as ArrayBuffer,
+          applicationServerKey: urlBase64ToUint8Array(publicKey).buffer as ArrayBuffer,
         }));
 
       await api.subscribeToPush(subscription.toJSON());
@@ -57,6 +58,38 @@ export default function PushNotificationButton() {
       {error && <span className="push-notification-error" role="alert">{error}</span>}
     </>
   );
+}
+
+function waitForActiveServiceWorker(
+  registration: ServiceWorkerRegistration,
+): Promise<void> {
+  if (registration.active?.state === "activated") {
+    return Promise.resolve();
+  }
+
+  const worker =
+    registration.installing ?? registration.waiting ?? registration.active;
+  if (!worker) {
+    return Promise.reject(
+      new Error("The service worker is not active. Please reload and try again."),
+    );
+  }
+
+  return new Promise((resolve, reject) => {
+    const cleanup = () => worker.removeEventListener("statechange", onStateChange);
+    const onStateChange = () => {
+      if (registration.active?.state === "activated") {
+        cleanup();
+        resolve();
+      } else if (worker.state === "redundant") {
+        cleanup();
+        reject(new Error("The service worker failed to activate. Please reload and try again."));
+      }
+    };
+
+    worker.addEventListener("statechange", onStateChange);
+    onStateChange();
+  });
 }
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
